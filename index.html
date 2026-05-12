@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hack Club</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2f5fb;
+      --bg-accent: radial-gradient(circle at top left, rgba(255, 120, 92, 0.18), transparent 35%), radial-gradient(circle at top right, rgba(54, 111, 255, 0.16), transparent 28%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-strong: #ffffff;
+      --surface-alt: #eef4ff;
+      --text: #132238;
+      --muted: #5d677d;
+      --accent: #ea4f2e;
+      --accent-2: #2258d3;
+      --accent-3: #0b9e84;
+      --line: rgba(18, 32, 56, 0.1);
+      --shadow: 0 30px 90px rgba(18, 32, 56, 0.14);
+    }
+
+    body.theme-dark {
+      color-scheme: dark;
+      --bg: #09111f;
+      --bg-accent: radial-gradient(circle at top left, rgba(234, 79, 46, 0.18), transparent 32%), radial-gradient(circle at top right, rgba(78, 129, 255, 0.2), transparent 28%);
+      --surface: rgba(12, 20, 34, 0.82);
+      --surface-strong: #10192b;
+      --surface-alt: #152138;
+      --text: #eef4ff;
+      --muted: #a8b3cc;
+      --line: rgba(255, 255, 255, 0.11);
+      --shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-accent);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    header,
+    section,
+    footer {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      margin-bottom: 18px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero {
+      display: grid;
+      gap: 22px;
+      padding-top: 34px;
+      padding-bottom: 34px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 157, 134, 0.14);
+      color: var(--accent-3);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.06;
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 12ch;
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .lead {
+      max-width: 68ch;
+      font-size: 1.08rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 13px 20px;
+      text-decoration: none;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+
+    .button:hover,
+    .button:focus-visible,
+    .theme-toggle:hover,
+    .theme-toggle:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--accent), #ff7644);
+      color: #fff;
+      box-shadow: 0 16px 30px rgba(234, 79, 46, 0.28);
+    }
+
+    .button.secondary {
+      background: var(--surface-alt);
+      color: var(--accent-2);
+      border-color: rgba(34, 88, 211, 0.14);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      min-height: 100%;
+      transform: translateY(0);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(234, 79, 46, 0.35);
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    ul {
+      margin: 14px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding-top: 24px;
+      padding-bottom: 24px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(7, 12, 22, 0.56);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 220ms ease, visibility 220ms ease;
+      z-index: 20;
+    }
+
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(520px, 100%);
+      background: var(--surface-strong);
+      border-radius: 28px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transform: translateY(18px) scale(0.98);
+      transition: transform 220ms ease;
+    }
+
+    .modal.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .close-modal {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stagger > * {
+      animation: rise 650ms ease both;
+    }
+
+    .stagger > *:nth-child(2) { animation-delay: 80ms; }
+    .stagger > *:nth-child(3) { animation-delay: 160ms; }
+    .stagger > *:nth-child(4) { animation-delay: 240ms; }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="modal" id="joinModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <span class="eyebrow">Join the community</span>
+      <h2 id="modalTitle">Build with other teen hackers.</h2>
+      <p>Hack Club helps high school students learn coding through workshops, projects, and a huge community of makers. Join the official community to get started.</p>
+      <div class="modal-actions">
+        <a class="button primary" href="https://hackclub.com/" target="_blank" rel="noreferrer">Join Hack Club now</a>
+        <button class="close-modal" type="button" id="closeModal">Maybe later</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="topbar">
+      <button class="theme-toggle" type="button" id="themeToggle" aria-pressed="false">Dark mode</button>
+    </div>
+
+    <header class="hero stagger">
+      <span class="eyebrow">For high school students</span>
+      <h1>Learn coding by building with friends.</h1>
+      <p class="lead">Hack Club is a community where high school students practice coding, explore workshops, and build projects together while getting support from people who care about making things.</p>
+      <div class="actions">
+        <a class="button primary" href="https://hackclub.com/" target="_blank" rel="noreferrer">Visit Hack Club</a>
+        <a class="button secondary" href="#community">See the community</a>
+      </div>
+    </header>
+
+    <section class="stagger">
+      <div>
+        <h2>What makes it work</h2>
+        <p>Hack Club keeps learning active, social, and practical. Students get workshops, practice, and a culture that rewards trying ideas.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Workshops</h3>
+          <p>Clear tutorials make it easier to start coding and keep moving forward.</p>
+        </article>
+        <article class="card">
+          <h3>Practice</h3>
+          <p>Members build real things, which is the fastest way to improve skills.</p>
+        </article>
+        <article class="card">
+          <h3>People</h3>
+          <p>Students learn better when they can ask questions and share progress together.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="community" class="stagger">
+      <h2>Live community numbers</h2>
+      <p>These counters animate up to the public numbers shown by Hack Club.</p>
+      <div class="stats">
+        <div class="stat">
+          <strong data-count="113050">0</strong>
+          <span>Total members</span>
+        </div>
+        <div class="stat">
+          <strong data-count="2218">0</strong>
+          <span>Currently online</span>
+        </div>
+        <div class="stat">
+          <strong data-count="123849">0</strong>
+          <span>Daily messages</span>
+        </div>
+        <div class="stat">
+          <strong data-count="21654">0</strong>
+          <span>Total channels</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stagger">
+      <h2>Why students come back</h2>
+      <ul>
+        <li>It feels welcoming for beginners.</li>
+        <li>It focuses on making and sharing, not just watching.</li>
+        <li>The design encourages exploration and action.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Learn together, practice often, and make things you are proud of.</p>
+    </footer>
+  </main>
+
+  <script>
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+    const modal = document.getElementById('joinModal');
+    const closeModal = document.getElementById('closeModal');
+    const counters = document.querySelectorAll('[data-count]');
+
+    const savedTheme = localStorage.getItem('hackclub-theme');
+    if (savedTheme === 'dark') {
+      body.classList.add('theme-dark');
+      themeToggle.setAttribute('aria-pressed', 'true');
+      themeToggle.textContent = 'Light mode';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = body.classList.toggle('theme-dark');
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+      localStorage.setItem('hackclub-theme', isDark ? 'dark' : 'light');
+    });
+
+    function openModal() {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      body.classList.add('locked');
+    }
+
+    function closeJoinModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      body.classList.remove('locked');
+    }
+
+    closeModal.addEventListener('click', closeJoinModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeJoinModal();
+      }
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeJoinModal();
+      }
+    });
+
+    function animateCounter(element, target) {
+      const duration = 1800;
+      const startTime = performance.now();
+
+      const intervalId = window.setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.floor(target * eased).toLocaleString('en-US');
+
+        if (progress >= 1) {
+          window.clearInterval(intervalId);
+          element.textContent = target.toLocaleString('en-US');
+        }
+      }, 16);
+    }
+
+    counters.forEach((counter) => {
+      animateCounter(counter, Number(counter.dataset.count));
+    });
+    openModal();
+  </script>
+</body>
+</html>
